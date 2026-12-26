@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>蝈蝈很安静</title><meta name="author" content="蝈蝈"><meta name="copyright" content="蝈蝈"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta property="og:type" content="website">
+<meta property="og:title" content="蝈蝈很安静">
+<meta property="og:url" content="http://blog.tangotz.com/page/2/index.html">
+<meta property="og:site_name" content="蝈蝈很安静">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="http://blog.tangotz.com/images/banner-protagonists.jpg">
+<meta property="article:author" content="蝈蝈">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://blog.tangotz.com/images/banner-protagonists.jpg"><script type="application/ld+json"></script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="http://blog.tangotz.com/page/2/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const hour = new Date().getHours()
+          const start = 6
+          const end = 18
+          const isNight =
+            start < end
+                ? hour < start || hour >= end
+                : hour >= start || hour < end
+          if (theme === undefined) isNight ? activateDarkMode() : activateLightMode()
+          else theme === 'light' ? activateLightMode() : activateDarkMode()
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: 'Copy Successful',
+    error: 'Copy Failed',
+    noSupport: 'Browser Not Supported'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: 'Just now',
+    min: 'minutes ago',
+    hour: 'hours ago',
+    day: 'days ago',
+    month: 'months ago'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: 'Load More',
+    errorText: 'Failed to load gallery'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '蝈蝈很安静',
+  isHighlightShrink: false,
+  isToc: false,
+  pageType: 'home'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/images/banner-protagonists.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">14</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">6</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">3</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div></div></div></div><div class="page" id="body-wrap"><header class="full_page" id="page-header" style="background-image: url(/images/banner-protagonists.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">蝈蝈很安静</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="site-info"><h1 id="site-title">蝈蝈很安静</h1></div><div id="scroll-down"><i class="fas fa-angle-down scroll-down-effects"></i></div></header><main class="layout" id="content-inner"><div class="recent-posts nc" id="recent-posts"><div class="recent-post-items"><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/11/08/%E6%9C%89%E8%BF%87/" title="有过">有过</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">Created</span><time datetime="2026-11-08T12:54:48.000Z" title="Created 2026-11-08 21:54:48">2026-11-08</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%B0%8F%E8%AF%B4/">小说</a></span></div><div class="content">有过随着一阵低沉的呻吟，川子高潮了。那些让他躁动的“绵绵情谊”好像随着精液都从他的脑中射了出去。甚至还没有从对方的身体里抽离出来，他就已经开始厌恶眼前的这具肉体了。总有人说寂寞是魔鬼，但川子不是这样，他只是在排解无聊。 川子捏着自己的根部拔了出来，安全套的乳胶混合着体液味道让他觉得恶心。他捏着套子，甩进了马桶，用力地按下冲水键，但是套子只是在里面打转，并没有冲下去。眼不见为净，川子盖上了马桶盖走进淋浴房冲洗起来。等他洗好围上浴巾坐回客厅沙发的时候，卧室里的那位已经收拾好散落在四处的润滑油，包装纸，揉成一团的纸巾，甚至连垫在身下防止弄脏床单沾满莫名液体的浴巾都塞进了洗衣机里。川子没有理会那人，自顾自的看着CCTV5，他最爱的比赛已经开始了。等川子再次意识到屋里还有另一个男人的时候，那人已经穿戴整齐，准备离开了。 那人站在门口，跟川子道别：“川子哥，我走了。”川子没有看他，只是挥了挥握着遥控器的手，眼睛还在盯着电视画面。那人没说什么，开门走了。那人叫波波，至少小蓝上是这个名字。他比川子小几岁，身材微微发胖，远比不上从学校起就是田径队主力的川子。格子衬衫配着装有Thinkpad的双肩背...</div></div></div><div class="recent-post-item"><div class="recent-post-info no-cover"><a class="article-title" href="/2026/11/08/%E6%9C%89%E8%BF%87%EF%BC%88JP-version%EF%BC%89/" title="あった">あった</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">Created</span><time datetime="2026-11-08T12:54:48.000Z" title="Created 2026-11-08 21:54:48">2026-11-08</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%B0%8F%E8%AF%B4/">小说</a></span></div><div class="content">あった低い呻きとともに、川子は達した。彼を騒がせていた「綿々とした情」みたいなものは、精液と一緒に頭から射ち出されてしまったらしい。相手の体からまだ抜いてもいないうちに、彼は目の前のこの肉体を嫌い始めていた。寂しさは悪魔だと言う人がいる。川子は違う。ただ退屈を紛らわせているだけだ。 川子は根元をつまんで抜いた。コンドームのラテックスと体液の混じった匂いに、吐き気がした。彼はコンドームをつまんで便器に放り込み、勢いよく水を流したが、コンドームは中で回るだけで、流れていかなかった。見なければ済む。川子は便座の蓋を閉め、シャワールームに入って体を流した。洗い終えてバスタオルを巻き、リビングのソファに戻ったとき、寝室のあの男は、散らばったローションや包装紙、丸めたティッシュを片付け終え、シーツを汚さないよう下に敷いた、正体不明の液体にまみれたバスタオルまで洗濯機に放り込んでいた。川子は男に構わず、CCTV5を見ていた。大好きな試合が始まっていた。部屋にもう一人男がいることに川子が再び気づいたとき、その男は服を着終え、帰ろうとしていた。 男は玄関に立って、川子に別れを告げた。「川子哥、帰り...</div></div></div><div class="recent-post-item"><div class="post_cover left"><a href="/2026/11/07/%E4%BB%96%E8%BF%98%E6%B2%A1%E9%95%BF%E5%A4%A7/" title="他还没长大"><img class="post-bg" src="/images/thmzd/%E5%88%97%E8%BD%A6.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="他还没长大"></a></div><div class="recent-post-info"><a class="article-title" href="/2026/11/07/%E4%BB%96%E8%BF%98%E6%B2%A1%E9%95%BF%E5%A4%A7/" title="他还没长大">他还没长大</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">Created</span><time datetime="2026-11-07T09:13:58.000Z" title="Created 2026-11-07 18:13:58">2026-11-07</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%B0%8F%E8%AF%B4/">小说</a></span></div><div class="content">晓松一晓松不笨。别人说他笨，多半是因为他答得慢。别人话音落了，他还要在脑子里转一圈；等终于想明白，答案又常常偏开一点。 他是王家第一个考上大学的孩子，学的还是当时热门的计算机专业。虽然学校不入流，总归是第一个。但是他并不姓王。 小时候邻居逗他，问他姓什么，他总乐呵呵地说：“我姓王，王晓松。”后来填学籍，父亲的姓才被迫从那层没揭干净的膜下面露出来。他不喜欢那个姓，也没有因此反抗过。只是从那以后，他在心里还是叫自己晓松。 他是在姥姥家长大的。二十多年前，一个二十八九岁、未婚先孕的姑娘，娘家里肯把她留下，已经算得上开明。父母结得晚，离得也早。晓松一岁半的时候，两个人的婚姻刚过十八个月，就已经散了。 他小时候不明白，那张结婚证究竟有什么用。有一次他问母亲，母亲说：“没结婚证，不给生育指标。”他听完便不再问。 法院把孩子判给了父亲。那个男人带着孩子，几次把孩子照顾进医院。后来母亲实在放心不下，把他抱了回来。姥姥只对女儿说了一句话：  “自己的种，要好好养。”  晓松到现在仍然觉得这句话是对的。父亲从那以后慢慢淡出了他的生活。 家里倒从来不缺人。四个舅，三个姨，还有一大群表哥表姐。他是最小的...</div></div></div><div class="recent-post-item"><div class="post_cover right"><a href="/2026/11/07/%E4%BB%96%E8%BF%98%E6%B2%A1%E9%95%BF%E5%A4%A7%EF%BC%88JP-version%EF%BC%89/" title="彼はまだ大人になっていない"><img class="post-bg" src="/images/thmzd/%E5%88%97%E8%BD%A6.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="彼はまだ大人になっていない"></a></div><div class="recent-post-info"><a class="article-title" href="/2026/11/07/%E4%BB%96%E8%BF%98%E6%B2%A1%E9%95%BF%E5%A4%A7%EF%BC%88JP-version%EF%BC%89/" title="彼はまだ大人になっていない">彼はまだ大人になっていない</a><div class="article-meta-wrap"><span class="post-meta-date"><i class="far fa-calendar-alt"></i><span class="article-meta-label">Created</span><time datetime="2026-11-07T09:13:58.000Z" title="Created 2026-11-07 18:13:58">2026-11-07</time></span><span class="article-meta"><span class="article-meta-separator">|</span><i class="fas fa-inbox"></i><a class="article-meta__categories" href="/categories/%E5%B0%8F%E8%AF%B4/">小说</a></span></div><div class="content">暁松一暁松（シャオソン）は、頭が悪いわけではない。人が彼を頭が悪いと言うのは、たいてい答えるのが遅いからだ。相手の言葉が終わってから、頭の中で一度回す。ようやく分かっても、答えは少しずれていることが多い。 彼は王家で初めて大学に受かった子で、専攻は当時人気のコンピュータだった。大学自体はたいしたところではない。それでも、初めてだった。だが、彼は王姓ではない。 小さいころ、近所の人にからかわれて姓を聞かれると、彼は笑って言った。「王です。王暁松」のちに学籍を書く段になって、父親の姓が、剥がしきれていなかった膜の下から出てきた。その姓は好きではなかった。反抗も、しなかった。ただ、それからも心の中では自分を暁松と呼んでいた。 彼は母方の祖母の家で育った。二十数年前、二十八、九の未婚の娘が妊娠して、実家に置いてもらえたのは、開明的と言えた。両親は結婚が遅く、離婚は早かった。暁松が一歳半のとき、二人の結婚は十八か月で終わった。 小さいころ彼は、あの結婚証に何の意味があるのか分からなかった。一度母親に聞くと、母親は言った。「結婚証がないと、出産の枠がもらえない」彼は聞いて、それきり聞かなかっ...</div></div></div></div><nav id="pagination"><div class="pagination"><a class="extend prev" rel="prev" href="/"><i class="fas fa-chevron-left fa-fw"></i></a><a class="page-number" href="/">1</a><span class="page-number current">2</span></div></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/images/banner-protagonists.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">蝈蝈</div><div class="author-info-description">写小说的人</div><div class="site-data"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">14</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">6</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">3</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/22/AI%E6%8A%8A%E6%88%91%E5%BF%AB%E5%8D%81%E5%B9%B4%E7%9A%84%E5%A4%A9%E7%8C%AB%E9%AD%94%E6%8A%95%E6%95%91%E6%B4%BB%E4%BA%86/" title="AI把我快十年的天猫魔投救活了">AI把我快十年的天猫魔投救活了</a><time datetime="2026-12-22T02:58:00.000Z" title="Created 2026-12-22 11:58:00">2026-12-22</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/16/%E6%A3%AE%E6%9E%97/" title="森林"><img src="/../images/%E6%A3%AE%E6%9E%97/%E6%A3%AE%E6%9E%97-%E5%B0%81%E9%9D%A2.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="森林"/></a><div class="content"><a class="title" href="/2026/12/16/%E6%A3%AE%E6%9E%97/" title="森林">森林</a><time datetime="2026-12-16T11:57:00.000Z" title="Created 2026-12-16 20:57:00">2026-12-16</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/09/%E8%AF%81%E6%98%8E/" title="证明"><img src="/images/zhengming/01%E7%90%86%E8%83%A1%E5%AD%90.PNG" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="证明"/></a><div class="content"><a class="title" href="/2026/12/09/%E8%AF%81%E6%98%8E/" title="证明">证明</a><time datetime="2026-12-09T12:38:05.000Z" title="Created 2026-12-09 21:38:05">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/11/23/%E7%88%B9/" title="爹"><img src="/images/%E7%88%B9/%E5%A0%82%E5%B1%8B.webp" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="爹"/></a><div class="content"><a class="title" href="/2026/11/23/%E7%88%B9/" title="爹">爹</a><time datetime="2026-11-23T08:18:54.000Z" title="Created 2026-11-23 17:18:54">2026-11-23</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/11/17/%E5%A6%88%E5%A6%88/" title="妈妈">妈妈</a><time datetime="2026-11-17T14:29:09.000Z" title="Created 2026-11-17 23:29:09">2026-11-17</time></div></div></div></div><div class="card-widget card-categories"><div class="item-headline"><i class="fas fa-folder-open"></i><span>Categories</span></div>
+          <ul class="card-category-list" id="aside-cat-list">
+            <li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E5%B0%8F%E8%AA%AC/"><span class="card-category-list-name">小説</span><span class="card-category-list-count">1</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E5%B0%8F%E8%AF%B4/"><span class="card-category-list-name">小说</span><span class="card-category-list-count">9</span></a></li><li class="card-category-list-item "><a class="card-category-list-link" href="/categories/%E9%9A%8F%E6%84%9F/"><span class="card-category-list-name">随感</span><span class="card-category-list-count">1</span></a></li>
+          </ul></div><div class="card-widget card-tags"><div class="item-headline"><i class="fas fa-tags"></i><span>Tags</span></div><div class="card-tag-cloud"><a href="/tags/%E6%A3%AE%E6%9E%97/" style="font-size: 1.1em; color: #999">森林</a> <a href="/tags/%E5%A4%A9%E7%8C%AB%E9%AD%94%E6%8A%95/" style="font-size: 1.1em; color: #999">天猫魔投</a> <a href="/tags/Linux/" style="font-size: 1.1em; color: #999">Linux</a> <a href="/tags/AI/" style="font-size: 1.1em; color: #999">AI</a> <a href="/tags/%E5%B0%8F%E8%AF%B4/" style="font-size: 1.5em; color: #99a9bf">小说</a> <a href="/tags/%E5%B0%8F%E8%AA%AC/" style="font-size: 1.1em; color: #999">小説</a></div></div><div class="card-widget card-archives">
+    <div class="item-headline"><i class="fas fa-archive"></i><span>Archives</span></div>
+  
+    <ul class="card-archive-list">
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/12/">
+            <span class="card-archive-list-date">
+              December 2026
+            </span>
+            <span class="card-archive-list-count">3</span>
+          </a>
+        </li>
+      
+        <li class="card-archive-list-item">
+          <a class="card-archive-list-link" href="/archives/2026/11/">
+            <span class="card-archive-list-date">
+              November 2026
+            </span>
+            <span class="card-archive-list-count">11</span>
+          </a>
+        </li>
+      
+    </ul>
+  </div><div class="card-widget card-webinfo"><div class="item-headline"><i class="fas fa-chart-line"></i><span>Website Info</span></div><div class="webinfo"><div class="webinfo-item"><div class="item-name">Article Count :</div><div class="item-count">14</div></div><div class="webinfo-item"><div class="item-name">Unique Visitors :</div><div class="item-count" id="busuanzi_value_site_uv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">Page Views :</div><div class="item-count" id="busuanzi_value_site_pv"><i class="fa-solid fa-spinner fa-spin"></i></div></div><div class="webinfo-item"><div class="item-name">Last Update :</div><div class="item-count" id="last-push-date" data-lastPushDate="2026-12-26T12:38:27.889Z"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2020 - 2026 By 蝈蝈</span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

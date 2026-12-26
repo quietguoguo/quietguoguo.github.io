@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>老韩白内裤Q版跳跃游戏</title>
+<style>
+  :root{
+    --bg:#123a4a; --bg2:#0b2836; --panel:#ffffff; --ink:#17313d; --muted:#5b7280;
+    --accent:#e4572e; --accent2:#f2a81d; --teal:#15917b; --line:rgba(255,255,255,.16);
+    --hud:rgba(8,34,46,.72); --btn:#ffffff; --btn-ink:#17313d;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0a2533; --bg2:#061a25; --panel:#12303f; --ink:#eef7fa; --muted:#a9c2cc; --btn:#173c4e; --btn-ink:#eef7fa; }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    background:radial-gradient(1100px 620px at 50% -10%, #1d5a73 0%, var(--bg) 55%, var(--bg2) 100%);
+    color:#fff; min-height:100dvh;
+    padding:14px 14px calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .wrap{max-width:1020px;margin:0 auto}
+  .hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px}
+  .pill{background:var(--hud);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+  .pill b{color:#ffd166;font-variant-numeric:tabular-nums}
+  .pill .hearts{color:#ff7b7b;letter-spacing:2px}
+  .spacer{flex:1}
+  .icon-btn{
+    min-width:40px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--hud);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;
+  }
+  .icon-btn:active{transform:translateY(1px)}
+  .stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.14);background:#8fd8f2}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:960/560;touch-action:none}
+  .overlay{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;
+    background:linear-gradient(180deg,rgba(6,32,44,.18),rgba(6,32,44,.46));
+  }
+  .overlay[hidden]{display:none}
+  .card{
+    background:var(--panel);color:var(--ink);border-radius:20px;padding:24px 26px;max-width:520px;width:100%;
+    text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.35);
+  }
+  .card h1{margin:0 0 6px;font-size:clamp(26px,5.4vw,38px);line-height:1.15;letter-spacing:.01em}
+  .card h1 .white{color:var(--accent)}
+  .card p{margin:8px 0;color:var(--muted);font-size:15px;line-height:1.65}
+  .card .keys{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 4px}
+  .card .keys span{background:rgba(21,145,123,.12);color:var(--teal);border-radius:8px;padding:5px 10px;font-size:13px;font-weight:700}
+  @media (prefers-color-scheme: dark){ .card .keys span{color:#5fd3ba} }
+  .big-btn{
+    margin-top:16px;min-height:52px;padding:0 34px;border:0;border-radius:999px;cursor:pointer;
+    background:linear-gradient(180deg,#f06a3b,#d94a22);color:#fff;font:inherit;font-size:18px;font-weight:800;
+    box-shadow:0 8px 0 #a83a1a,0 14px 24px rgba(0,0,0,.28);
+  }
+  .big-btn:active{transform:translateY(4px);box-shadow:0 4px 0 #a83a1a}
+  .hint{margin:10px 2px 0;font-size:13px;color:rgba(255,255,255,.78);text-align:center;line-height:1.6}
+  .touch{display:none;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;user-select:none}
+  .touch .cluster{display:flex;gap:12px}
+  .tbtn{
+    width:68px;height:68px;border-radius:50%;border:1px solid var(--line);cursor:pointer;
+    background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:26px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .tbtn.jump{width:84px;height:84px;background:linear-gradient(180deg,#f06a3b,#d94a22);font-size:17px;box-shadow:0 6px 0 #a83a1a}
+  .tbtn.on{background:rgba(255,255,255,.34)}
+  .tbtn.jump.on{background:linear-gradient(180deg,#ff7d4d,#e4572e)}
+  @media (pointer:coarse), (max-width:720px){
+    .touch{display:flex}
+    .hint .kb{display:none}
+    body{padding-left:10px;padding-right:10px}
+    .pill{font-size:13px;padding:6px 10px}
+    .overlay{padding:8px}
+    .card{padding:12px 16px;border-radius:16px;max-height:100%;overflow-y:auto}
+    .card h1{font-size:21px;margin-bottom:2px}
+    .card p{font-size:13px;line-height:1.5;margin:4px 0}
+    .card .keys{display:none !important}
+    .big-btn{margin-top:8px;min-height:44px;padding:0 28px;font-size:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud" aria-label="游戏状态">
+    <span class="pill">关卡 <b id="hLevel">1 / 3</b></span>
+    <span class="pill">分数 <b id="hScore">0</b></span>
+    <span class="pill">金币 <b id="hCoins">0</b></span>
+    <span class="pill"><span class="hearts" id="hLives">♥♥♥</span></span>
+    <span class="pill">时间 <b id="hTime">180</b></span>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="btnSound" type="button" aria-label="开关音效">音效 开</button>
+    <button class="icon-btn" id="btnPause" type="button">暂停</button>
+    <button class="icon-btn" id="btnRestart" type="button">重开</button>
+  </div>
+
+  <div class="stage">
+    <canvas id="game" width="960" height="560" aria-label="老韩白内裤Q版跳跃游戏画面"></canvas>
+    <div class="overlay" id="overlay">
+      <div class="card">
+        <h1 id="ovTitle">老韩的<span class="white">白内裤</span>大冒险</h1>
+        <p id="ovText">Q版老韩只穿一条白内裤，大笑着挥手就出门晨练了，胸毛腹毛一根不少。跑、跳、踩扁懒虫怪，吃金币，顶问号砖拿哑铃，一路冲到健身房旗帜下！</p>
+        <div class="keys" id="ovKeys">
+          <span>← → / A D 移动</span><span>空格 / W 跳跃</span><span>踩头打怪</span><span>顶砖有惊喜</span>
+        </div>
+        <button class="big-btn" id="btnMain" type="button">开始晨练</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="touch" aria-label="触屏控制">
+    <div class="cluster">
+      <button class="tbtn" id="tLeft" type="button" aria-label="向左">←</button>
+      <button class="tbtn" id="tRight" type="button" aria-label="向右">→</button>
+    </div>
+    <button class="tbtn jump" id="tJump" type="button" aria-label="跳跃">跳！</button>
+  </div>
+
+  <p class="hint"><span class="kb">键盘：← → 移动，空格跳跃（按住跳得更高），P 暂停，M 静音，R 重开本关。 · </span>踩怪头顶得分，侧面撞上会掉一条命；拿到哑铃可多扛一次，还能顶碎红砖。</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var TILE=40, ROWS=14, VIEW_W=960, VIEW_H=560, GROUND_Y=12; // ground top row
+var canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
+var el={level:document.getElementById('hLevel'),score:document.getElementById('hScore'),
+  coins:document.getElementById('hCoins'),lives:document.getElementById('hLives'),time:document.getElementById('hTime'),
+  overlay:document.getElementById('overlay'),ovTitle:document.getElementById('ovTitle'),
+  ovText:document.getElementById('ovText'),ovKeys:document.getElementById('ovKeys'),btnMain:document.getElementById('btnMain')};
+
+/* ---------- 关卡数据 ----------
+   ground: 地面段 [起,止]（格）
+   plat:   平台 [x, y行, 长度]
+   blocks: [x, y行, 类型]  ? 问号(金币) D 问号(哑铃) B 红砖
+   pipes:  [x, 高度格]
+   coins:  [x, y行]（可带 .5）
+   enemies: x（格）
+*/
+var LEVELS=[
+{ name:'晨练公园', sky:['#7fd0f5','#cdeffb'], hill:'#57b96a', hill2:'#3d9a55', time:180,
+  width:104, ground:[[0,17],[20,38],[42,62],[66,103]],
+  plat:[[10,8,4],[24,8,4],[33,9,3],[47,8,4],[56,9,3],[72,8,4],[84,9,3]],
+  blocks:[[6,8,'?'],[7,8,'B'],[8,8,'D'],[9,8,'B'],[28,8,'?'],[50,8,'B'],[51,8,'?'],[52,8,'B'],[76,8,'?'],[90,8,'B'],[91,8,'?']],
+  pipes:[[14,2],[36,3],[60,2],[80,3]],
+  coins:[[11,7],[12,7],[18,9],[19,8],[25,7],[26,7],[34,8],[39,9],[40,8],[41,9],[48,7],[49,7],[57,8],[63,9],[64,8],[65,9],[73,7],[74,7],[85,8],[95,9],[96,8],[97,9]],
+  enemies:[12,26,45,54,70,88], checkpoint:52, flag:99 },
+{ name:'河边步道', sky:['#8fd8f2','#e3f6e8'], hill:'#4cae7d', hill2:'#358a5f', time:180,
+  width:112, ground:[[0,14],[18,33],[37,54],[58,76],[80,111]],
+  plat:[[7,9,3],[20,8,3],[27,9,3],[40,8,4],[49,9,3],[62,8,3],[69,9,3],[84,8,4],[94,9,3]],
+  blocks:[[5,8,'?'],[23,8,'B'],[24,8,'D'],[25,8,'B'],[44,8,'?'],[66,8,'?'],[87,8,'B'],[88,8,'?'],[89,8,'B']],
+  pipes:[[11,3],[31,2],[52,3],[73,2],[98,3]],
+  coins:[[8,8],[15,9],[16,8],[17,9],[21,7],[28,8],[34,9],[35,8],[36,9],[41,7],[42,7],[50,8],[55,9],[56,8],[57,9],[63,7],[70,8],[77,9],[78,8],[79,9],[85,7],[86,7],[95,8],[103,9],[104,8]],
+  enemies:[9,22,29,43,60,67,82,92,101], checkpoint:53, flag:107 },
+{ name:'黄昏健身房', sky:['#f7b267','#fde8c9'], hill:'#7d9b5e', hill2:'#5d7f45', time:200,
+  width:120, ground:[[0,13],[17,31],[35,50],[54,70],[74,90],[94,119]],
+  plat:[[6,9,3],[19,8,3],[26,9,3],[38,8,3],[45,9,3],[57,8,3],[64,9,3],[77,8,3],[84,9,3],[97,8,4],[106,9,3]],
+  blocks:[[4,8,'?'],[22,8,'B'],[23,8,'?'],[24,8,'B'],[41,8,'D'],[60,8,'?'],[80,8,'B'],[81,8,'?'],[82,8,'B'],[100,8,'?']],
+  pipes:[[10,2],[29,3],[48,2],[68,3],[88,2],[110,3]],
+  coins:[[7,8],[14,9],[15,8],[16,9],[20,7],[27,8],[32,9],[33,8],[34,9],[39,7],[46,8],[51,9],[52,8],[53,9],[58,7],[65,8],[71,9],[72,8],[73,9],[78,7],[85,8],[91,9],[92,8],[93,9],[98,7],[99,7],[107,8],[114,9],[115,8]],
+  enemies:[8,21,28,40,47,59,66,79,86,96,104,113], checkpoint:62, flag:115 }
+];
+
+/* ---------- 音效（WebAudio 合成，零外部资源） ---------- */
+var audioCtx=null, soundOn=true;
+function beep(freq,dur,type,vol,slideTo){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    var t=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type||'square'; o.frequency.setValueAtTime(freq,t);
+    if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+    g.gain.setValueAtTime(vol||0.06,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+var SFX={
+  jump:function(){beep(320,0.18,'square',0.05,720);},
+  coin:function(){beep(990,0.09,'square',0.05);setTimeout(function(){beep(1320,0.16,'square',0.05);},70);},
+  stomp:function(){beep(420,0.16,'square',0.07,90);},
+  hurt:function(){beep(300,0.3,'sawtooth',0.06,110);},
+  power:function(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,0.14,'square',0.05);},i*80);});},
+  bump:function(){beep(140,0.1,'square',0.06,90);},
+  brick:function(){beep(200,0.2,'sawtooth',0.06,60);},
+  flag:function(){[523,659,784,1046,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,0.18,'square',0.05);},i*120);});}
+};
+
+/* ---------- 游戏状态 ---------- */
+var state='ready'; // ready | playing | paused | complete | over | win
+var levelIdx=0, score=0, coinCount=0, lives=3, timeLeft=180, camX=0, shake=0;
+var solids={}, blockState={}, coins=[], enemies=[], particles=[], popups=[], powerups=[];
+var checkpointHit=false, respawnX=80, flagX=0, levelW=0, bumpAnim={};
+var keys={left:false,right:false,jump:false};
+var player=null;
+
+function key(x,y){return x+','+y;}
+function isSolid(tx,ty){ return !!solids[key(tx,ty)]; }
+
+function loadLevel(idx, keepScore){
+  var L=LEVELS[idx];
+  solids={}; blockState={}; coins=[]; enemies=[]; particles=[]; popups=[]; powerups=[]; bumpAnim={};
+  levelW=L.width*TILE; flagX=L.flag*TILE; timeLeft=L.time; checkpointHit=false; respawnX=80;
+  L.ground.forEach(function(g){ for(var x=g[0];x<=g[1];x++){ solids[key(x,GROUND_Y)]='ground'; solids[key(x,GROUND_Y+1)]='dirt'; }});
+  L.plat.forEach(function(p){ for(var i=0;i<p[2];i++) solids[key(p[0]+i,p[1])]='plat'; });
+  L.blocks.forEach(function(b){ solids[key(b[0],b[1])]=b[2]; blockState[key(b[0],b[1])]=b[2]; });
+  L.pipes.forEach(function(p){
+    for(var h=0;h<p[1];h++){ var y=GROUND_Y-1-h;
+      solids[key(p[0],y)]=(h===p[1]-1?'pipeTL':'pipeL');
+      solids[key(p[0]+1,y)]=(h===p[1]-1?'pipeTR':'pipeR'); }
+  });
+  L.coins.forEach(function(c){ coins.push({x:c[0]*TILE+20,y:c[1]*TILE+20,taken:false,ph:Math.random()*6}); });
+  L.enemies.forEach(function(ex){ enemies.push(makeEnemy(ex*TILE)); });
+  player=makePlayer(respawnX);
+  camX=0;
+  if(!keepScore){ score=0; coinCount=0; lives=3; }
+  updateHUD();
+}
+function makePlayer(x){
+  return {x:x,y:GROUND_Y*TILE-54,w:34,h:54,vx:0,vy:0,face:1,onGround:false,
+    coyote:0,jumpBuf:0,anim:0,invuln:0,shield:false,squash:0,dead:0};
+}
+function makeEnemy(x){
+  return {x:x,y:GROUND_Y*TILE-34,w:38,h:34,vx:-42,vy:0,home:x,alive:true,squashT:0,anim:Math.random()*6};
+}
+function resetEnemies(){
+  enemies=LEVELS[levelIdx].enemies.map(function(ex){return makeEnemy(ex*TILE);});
+}
+function updateHUD(){
+  el.level.textContent=(levelIdx+1)+' / '+LEVELS.length;
+  el.score.textContent=score; el.coins.textContent=coinCount;
+  var hearts=''; for(var i=0;i<Math.max(0,lives);i++) hearts+='♥';
+  el.lives.textContent=hearts||'—';
+  el.time.textContent=Math.max(0,Math.ceil(timeLeft));
+  el.time.style.color = timeLeft<=30 ? '#ff7b7b' : '';
+}
+
+/* ---------- 碰撞移动 ---------- */
+function moveEntity(e,dt,isPlayer){
+  // X 轴
+  e.x+=e.vx*dt;
+  var ty0=Math.floor(e.y/TILE), ty1=Math.floor((e.y+e.h-1)/TILE), tx,ty;
+  if(e.vx>0){ tx=Math.floor((e.x+e.w)/TILE);
+    for(ty=ty0;ty<=ty1;ty++) if(isSolid(tx,ty)){ e.x=tx*TILE-e.w-0.01; if(!isPlayer)e.vx=Math.abs(e.vx); else e.vx=0; break; }
+  } else if(e.vx<0){ tx=Math.floor(e.x/TILE);
+    for(ty=ty0;ty<=ty1;ty++) if(isSolid(tx,ty)){ e.x=(tx+1)*TILE+0.01; if(!isPlayer)e.vx=-Math.abs(e.vx); else e.vx=0; break; }
+  }
+  // Y 轴
+  e.y+=e.vy*dt; e.onGround=false;
+  var tx0=Math.floor((e.x+2)/TILE), tx1=Math.floor((e.x+e.w-3)/TILE);
+  if(e.vy>0){ ty=Math.floor((e.y+e.h)/TILE);
+    for(tx=tx0;tx<=tx1;tx++) if(isSolid(tx,ty)){ e.y=ty*TILE-e.h; e.vy=0; e.onGround=true; break; }
+  } else if(e.vy<0){ ty=Math.floor(e.y/TILE);
+    for(tx=tx0;tx<=tx1;tx++) if(isSolid(tx,ty)){
+      e.y=(ty+1)*TILE+0.01; e.vy=0;
+      if(isPlayer) hitBlock(tx,ty);
+      break;
+    }
+  }
+}
+function hitBlock(tx,ty){
+  var k=key(tx,ty), t=blockState[k];
+  if(!t) return;
+  if(t==='?'||t==='D'){
+    blockState[k]='used'; solids[k]='used'; bumpAnim[k]=0.22;
+    if(t==='?'){ coinCount++; score+=200; SFX.coin();
+      popups.push({x:tx*TILE+20,y:ty*TILE-8,txt:'+200',t:0.9,col:'#f2a81d'});
+      burst(tx*TILE+20,ty*TILE-6,'#ffd166',10);
+    } else {
+      powerups.push({x:tx*TILE+4,y:ty*TILE-26,w:32,h:24,vx:70,vy:0,rise:0.55});
+      SFX.power();
+    }
+  } else if(t==='B'){
+    if(player.shield){ delete solids[k]; delete blockState[k]; score+=50; SFX.brick(); shake=0.18;
+      burst(tx*TILE+20,ty*TILE+20,'#c1553b',14);
+    } else { bumpAnim[k]=0.18; SFX.bump(); }
+  } else { SFX.bump(); }
+}
+function burst(x,y,col,n){
+  for(var i=0;i<n;i++){ var a=Math.random()*Math.PI*2, s=60+Math.random()*170;
+    particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-90,t:0.55+Math.random()*0.3,col:col,r:2.5+Math.random()*3}); }
+}
+
+/* ---------- 更新 ---------- */
+var GRAV=1900, MOVE=275, JUMP_V=820;
+function update(dt){
+  if(state!=='playing') return;
+  timeLeft-=dt;
+  if(timeLeft<=0){ timeLeft=0; loseLife('时间到啦！'); updateHUD(); return; }
+  var p=player;
+  var accel=p.onGround?2600:1700;
+  if(keys.left){ p.vx=Math.max(p.vx-accel*dt,-MOVE); p.face=-1; }
+  else if(keys.right){ p.vx=Math.min(p.vx+accel*dt,MOVE); p.face=1; }
+  else { var f=(p.onGround?2400:260)*dt;
+    p.vx = Math.abs(p.vx)<=f?0:p.vx-Math.sign(p.vx)*f; }
+  p.coyote = p.onGround?0.1:Math.max(0,p.coyote-dt);
+  p.jumpBuf = Math.max(0,p.jumpBuf-dt);
+  if(p.jumpBuf>0 && (p.onGround||p.coyote>0)){
+    p.vy=-JUMP_V; p.onGround=false; p.coyote=0; p.jumpBuf=0; p.squash=-0.22; SFX.jump();
+    burst(p.x+p.w/2,p.y+p.h,'rgba(255,255,255,0.85)',5);
+  }
+  if(!keys.jump && p.vy<-330) p.vy=-330; // 松开跳跃键截断上升，跳高可控
+  p.vy=Math.min(p.vy+GRAV*dt,980);
+  var wasGround=p.onGround, prevVy=p.vy;
+  moveEntity(p,dt,true);
+  if(!wasGround && p.onGround){ p.squash=0.24; if(prevVy>620) burst(p.x+p.w/2,p.y+p.h,'rgba(255,255,255,0.7)',6); }
+  p.squash*=Math.pow(0.0001,dt); if(Math.abs(p.squash)<0.01)p.squash=0;
+  p.x=Math.max(0,Math.min(p.x,levelW-p.w));
+  if(Math.abs(p.vx)>12 && p.onGround) p.anim+=dt*Math.abs(p.vx)*0.045; else if(p.onGround) p.anim=0;
+  if(p.invuln>0)p.invuln-=dt;
+
+  // 检查点
+  var L=LEVELS[levelIdx];
+  if(!checkpointHit && p.x>L.checkpoint*TILE){ checkpointHit=true; respawnX=L.checkpoint*TILE;
+    popups.push({x:p.x+17,y:p.y-16,txt:'检查点！',t:1.2,col:'#15917b'}); SFX.power(); }
+
+  // 掉坑
+  if(p.y>VIEW_H+80){ loseLife('掉坑里啦！'); return; }
+
+  // 金币
+  coins.forEach(function(c){
+    if(c.taken)return; c.ph+=dt*4;
+    var dx=(p.x+p.w/2)-c.x, dy=(p.y+p.h/2)-c.y;
+    if(dx*dx+dy*dy<42*42){ c.taken=true; coinCount++; score+=100; SFX.coin();
+      popups.push({x:c.x,y:c.y-16,txt:'+100',t:0.8,col:'#f2a81d'}); burst(c.x,c.y,'#ffd166',7); }
+  });
+
+  // 哑铃道具
+  powerups=powerups.filter(function(u){
+    if(u.rise>0){ u.rise-=dt; u.y-=42*dt; return true; }
+    u.vy=Math.min(u.vy+GRAV*dt,900);
+    var oldVx=u.vx; moveEntity(u,dt,false);
+    if(u.vx===0) u.vx=-oldVx;
+    if(overlap(p,u)){ p.shield=true; score+=500; SFX.power();
+      popups.push({x:p.x+17,y:p.y-18,txt:'力量！+500',t:1.1,col:'#e4572e'});
+      burst(p.x+17,p.y+20,'#f2a81d',14); return false; }
+    return u.y<VIEW_H+60;
+  });
+
+  // 敌人
+  enemies.forEach(function(e){
+    if(!e.alive){ if(e.squashT>0)e.squashT-=dt; return; }
+    e.anim+=dt*7;
+    if(Math.abs(e.x-e.home)>150) e.vx = e.x>e.home? -Math.abs(e.vx):Math.abs(e.vx);
+    e.vy=Math.min(e.vy+GRAV*dt,900);
+    moveEntity(e,dt,false);
+    if(e.y>VIEW_H+80){ e.alive=false; return; }
+    if(overlap(p,e)){
+      if(p.vy>90 && (p.y+p.h)-e.y<26){
+        e.alive=false; e.squashT=0.45; score+=200; SFX.stomp();
+        p.vy=keys.jump?-720:-470; p.squash=-0.18;
+        popups.push({x:e.x+19,y:e.y-12,txt:'+200',t:0.9,col:'#7c4dff'});
+        burst(e.x+19,e.y+8,'#9b7ede',10);
+      } else if(p.invuln<=0){
+        if(p.shield){ p.shield=false; p.invuln=2; SFX.hurt(); shake=0.22;
+          p.vx=(p.x<e.x?-1:1)*240; p.vy=-380;
+          popups.push({x:p.x+17,y:p.y-16,txt:'哑铃护体！',t:1.1,col:'#e4572e'});
+        } else { loseLife('被懒虫怪撞到啦！'); }
+      }
+    }
+  });
+  if(state!=='playing') return;
+
+  // 到达旗帜
+  if(p.x+p.w>=flagX){ levelClear(); return; }
+
+  particles=particles.filter(function(pt){ pt.t-=dt; pt.x+=pt.vx*dt; pt.y+=pt.vy*dt; pt.vy+=700*dt; return pt.t>0; });
+  popups=popups.filter(function(pp){ pp.t-=dt; pp.y-=38*dt; return pp.t>0; });
+  for(var k in bumpAnim){ bumpAnim[k]-=dt; if(bumpAnim[k]<=0)delete bumpAnim[k]; }
+  if(shake>0)shake-=dt;
+
+  var target=p.x+p.w/2-VIEW_W*0.42;
+  camX=Math.max(0,Math.min(target,levelW-VIEW_W));
+  updateHUD();
+}
+function overlap(a,b){ return a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y; }
+
+function loseLife(reason){
+  lives--; SFX.hurt(); shake=0.3; updateHUD();
+  if(lives<=0){ state='over';
+    showOverlay('晨练结束','老韩累趴了……'+reason+' 本次得分 '+score+'，吃到 '+coinCount+' 枚金币。再来一轮？','重新开始');
+    return;
+  }
+  var shield=false;
+  player=makePlayer(respawnX); player.shield=shield; player.invuln=1.5;
+  timeLeft=Math.max(timeLeft,60);
+  resetEnemies();
+  camX=Math.max(0,Math.min(respawnX-VIEW_W*0.42,levelW-VIEW_W));
+  popups.push({x:respawnX+17,y:GROUND_Y*TILE-90,txt:reason+' 还剩 '+lives+' 条命',t:1.6,col:'#e4572e'});
+}
+function levelClear(){
+  var bonus=Math.ceil(timeLeft)*10; score+=bonus; SFX.flag(); updateHUD();
+  burst(flagX,GROUND_Y*TILE-190,'#ffd166',26); burst(flagX,GROUND_Y*TILE-120,'#57b96a',20);
+  if(levelIdx>=LEVELS.length-1){ state='win';
+    showOverlay('通关啦！','老韩穿着白内裤跑完全程，冲进健身房！总分 '+score+'，金币 '+coinCount+' 枚。壮汉的清晨，就是这么自律。','再跑一遍');
+  } else { state='complete';
+    showOverlay(LEVELS[levelIdx].name+' · 过关！','时间奖励 +'+bonus+'，当前总分 '+score+'。下一关：'+LEVELS[levelIdx+1].name+'，老韩，冲！','进入下一关');
+  }
+}
+function showOverlay(title,text,btn){
+  el.ovTitle.textContent=title; el.ovText.textContent=text; el.btnMain.textContent=btn;
+  el.ovKeys.style.display = state==='ready'?'flex':'none';
+  el.overlay.hidden=false;
+}
+function hideOverlay(){ el.overlay.hidden=true; }
+
+/* ---------- 绘制 ---------- */
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function ellipse(x,y,rx,ry){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2); }
+
+function draw(){
+  var L=LEVELS[levelIdx];
+  var g=ctx.createLinearGradient(0,0,0,VIEW_H);
+  g.addColorStop(0,L.sky[0]); g.addColorStop(1,L.sky[1]);
+  ctx.fillStyle=g; ctx.fillRect(0,0,VIEW_W,VIEW_H);
+  // 太阳
+  ctx.fillStyle='rgba(255,214,90,0.35)'; ellipse(848,78,58,58); ctx.fill();
+  ctx.fillStyle='#ffd65a'; ellipse(848,78,40,40); ctx.fill();
+  // 云（视差）
+  ctx.fillStyle='rgba(255,255,255,0.92)';
+  for(var i=0;i<9;i++){
+    var cx=((i*337+80 - camX*0.25)%(VIEW_W+260)+(VIEW_W+260))%(VIEW_W+260)-130;
+    var cy=46+((i*53)%110), s=0.75+((i*29)%40)/60;
+    ellipse(cx,cy,42*s,20*s);ctx.fill(); ellipse(cx+30*s,cy+5*s,32*s,16*s);ctx.fill(); ellipse(cx-32*s,cy+6*s,28*s,14*s);ctx.fill();
+  }
+  // 远山 / 楼群（视差）
+  ctx.fillStyle=L.hill;
+  for(var j=-1;j<7;j++){
+    var hx=j*210-(camX*0.45%210);
+    ctx.beginPath(); ctx.arc(hx+105,GROUND_Y*TILE+6,128,Math.PI,0); ctx.fill();
+  }
+  ctx.fillStyle=L.hill2;
+  for(var m=-1;m<6;m++){
+    var mx=m*280+90-(camX*0.65%280);
+    ctx.beginPath(); ctx.arc(mx+120,GROUND_Y*TILE+10,105,Math.PI,0); ctx.fill();
+  }
+  // 树
+  for(var tIdx=0;tIdx<Math.ceil(levelW/ (TILE*7));tIdx++){
+    var txp=tIdx*TILE*7+130-camX;
+    if(txp<-90||txp>VIEW_W+90)continue;
+    // 只在有地面的地方画树
+    if(!isSolid(Math.floor((txp+camX)/TILE),GROUND_Y))continue;
+    ctx.fillStyle='#7a4a2b'; ctx.fillRect(txp-5,GROUND_Y*TILE-52,10,52);
+    ctx.fillStyle='#2e8b57';
+    ellipse(txp,GROUND_Y*TILE-78,34,30);ctx.fill();
+    ellipse(txp-24,GROUND_Y*TILE-58,24,20);ctx.fill();
+    ellipse(txp+24,GROUND_Y*TILE-58,24,20);ctx.fill();
+  }
+
+  ctx.save();
+  if(shake>0) ctx.translate((Math.random()-0.5)*10*shake*4,(Math.random()-0.5)*8*shake*4);
+  ctx.translate(-Math.round(camX),0);
+  // 坑底暗色，让缺口读作深坑而不是天空
+  ctx.fillStyle='#4a2f1d'; ctx.fillRect(camX,GROUND_Y*TILE,VIEW_W,VIEW_H-GROUND_Y*TILE);
+
+  drawCheckpoint(L); drawFlag(L); drawTiles(); drawCoins(); drawPowerups();
+  enemies.forEach(drawEnemy);
+  if(player) drawHan(player);
+  particles.forEach(function(pt){ ctx.globalAlpha=Math.max(0,pt.t*1.8); ctx.fillStyle=pt.col;
+    ellipse(pt.x,pt.y,pt.r,pt.r); ctx.fill(); ctx.globalAlpha=1; });
+  popups.forEach(function(pp){ ctx.globalAlpha=Math.min(1,pp.t*2);
+    ctx.font='800 17px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.textAlign='center';
+    ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.strokeText(pp.txt,pp.x,pp.y);
+    ctx.fillStyle=pp.col; ctx.fillText(pp.txt,pp.x,pp.y); ctx.globalAlpha=1; });
+  ctx.restore();
+
+  // 关卡名小牌
+  ctx.fillStyle='rgba(8,34,46,0.55)'; rr(14,VIEW_H-42,150,28,14); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='700 14px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.textAlign='left';
+  ctx.fillText('第'+(levelIdx+1)+'关 · '+L.name,28,VIEW_H-23);
+  if(state==='paused'){
+    ctx.fillStyle='rgba(6,32,44,0.45)'; ctx.fillRect(0,0,VIEW_W,VIEW_H);
+    ctx.fillStyle='#fff'; ctx.font='800 40px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.textAlign='center';
+    ctx.fillText('暂停中',VIEW_W/2,VIEW_H/2);
+  }
+}
+function drawCheckpoint(L){
+  var x=L.checkpoint*TILE+20, base=GROUND_Y*TILE;
+  ctx.fillStyle='#8a6a45'; ctx.fillRect(x-3,base-104,6,104);
+  ctx.fillStyle=checkpointHit?'#15917b':'#b9c6cc';
+  ctx.beginPath(); ctx.moveTo(x+3,base-104); ctx.lineTo(x+40,base-92); ctx.lineTo(x+3,base-80); ctx.closePath(); ctx.fill();
+}
+function drawFlag(L){
+  var base=GROUND_Y*TILE;
+  // 健身房小屋
+  var hx=flagX+86;
+  ctx.fillStyle='#f4e3c8'; ctx.fillRect(hx,base-104,118,104);
+  ctx.fillStyle='#c1553b';
+  ctx.beginPath(); ctx.moveTo(hx-12,base-104); ctx.lineTo(hx+59,base-152); ctx.lineTo(hx+130,base-104); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#7a4a2b'; rr(hx+42,base-64,36,64,6); ctx.fill();
+  ctx.fillStyle='#bfe6f5'; rr(hx+12,base-88,26,26,4); ctx.fill(); rr(hx+82,base-88,26,26,4); ctx.fill();
+  ctx.fillStyle='#17313d'; ctx.font='800 17px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.textAlign='center';
+  ctx.fillText('健身房',hx+59,base-112+34);
+  // 旗杆
+  ctx.fillStyle='#5b7280'; ctx.fillRect(flagX-3,base-216,6,216);
+  ctx.fillStyle='#ffd65a'; ellipse(flagX,base-222,8,8); ctx.fill();
+  var wave=Math.sin(performance.now()/240)*5;
+  ctx.fillStyle='#e4572e';
+  ctx.beginPath(); ctx.moveTo(flagX-3,base-214);
+  ctx.quadraticCurveTo(flagX-34,base-206+wave,flagX-62,base-196+wave);
+  ctx.quadraticCurveTo(flagX-34,base-186+wave,flagX-3,base-176);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='800 15px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText('韩',flagX-30,base-190+wave*0.7);
+  ctx.fillStyle='#8a6a45'; ctx.fillRect(flagX-20,base-14,40,14);
+}
+function drawTiles(){
+  var x0=Math.max(0,Math.floor(camX/TILE)-1), x1=Math.min(LEVELS[levelIdx].width-1,x0+27);
+  for(var tx=x0;tx<=x1;tx++) for(var ty=0;ty<ROWS;ty++){
+    var k=key(tx,ty), t=solids[k]; if(!t)continue;
+    var x=tx*TILE, y=ty*TILE;
+    if(bumpAnim[k]) y-=Math.sin((0.22-bumpAnim[k])/0.22*Math.PI)*9;
+    if(t==='ground'||t==='dirt'){
+      ctx.fillStyle='#9c6239'; ctx.fillRect(x,y,TILE,TILE);
+      ctx.fillStyle='rgba(0,0,0,0.14)';
+      ctx.fillRect(x+7+((tx*13)%18),y+22,7,5); ctx.fillRect(x+22-((tx*7)%12),y+31,6,4);
+      if(t==='ground'){ ctx.fillStyle='#57b96a'; ctx.fillRect(x,y,TILE,13);
+        ctx.fillStyle='#3d9a55'; ctx.fillRect(x,y+11,TILE,4);
+        ctx.fillStyle='rgba(255,255,255,0.35)';
+        for(var b=0;b<3;b++) ctx.fillRect(x+6+b*13+((tx*5)%6),y+2,3,6);
+      }
+    } else if(t==='plat'){
+      ctx.fillStyle='#b57a45'; rr(x+1,y+4,TILE-2,17,6); ctx.fill();
+      ctx.fillStyle='#8f5a2e'; ctx.fillRect(x+4,y+15,TILE-8,4);
+      ctx.fillStyle='#57b96a'; rr(x+1,y,TILE-2,9,5); ctx.fill();
+    } else if(t==='B'){
+      ctx.fillStyle='#c1553b'; ctx.fillRect(x+1,y+1,TILE-2,TILE-2);
+      ctx.strokeStyle='rgba(90,35,20,0.55)'; ctx.lineWidth=2;
+      ctx.strokeRect(x+1,y+1,TILE-2,TILE-2);
+      ctx.beginPath(); ctx.moveTo(x+1,y+14);ctx.lineTo(x+TILE-1,y+14);
+      ctx.moveTo(x+1,y+27);ctx.lineTo(x+TILE-1,y+27);
+      ctx.moveTo(x+20,y+1);ctx.lineTo(x+20,y+14);
+      ctx.moveTo(x+11,y+14);ctx.lineTo(x+11,y+27); ctx.moveTo(x+29,y+14);ctx.lineTo(x+29,y+27);
+      ctx.moveTo(x+20,y+27);ctx.lineTo(x+20,y+TILE-1); ctx.stroke();
+    } else if(t==='?'||t==='D'){
+      var pulse=0.5+0.5*Math.sin(performance.now()/260+tx);
+      ctx.fillStyle='#f2a81d'; rr(x+1,y+1,TILE-2,TILE-2,7); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,'+(0.16+0.2*pulse)+')'; rr(x+4,y+4,TILE-8,14,6); ctx.fill();
+      ctx.strokeStyle='#b97a0e'; ctx.lineWidth=2.5; rr(x+1,y+1,TILE-2,TILE-2,7); ctx.stroke();
+      ctx.fillStyle='#fff';
+      [[7,7],[TILE-7,7],[7,TILE-7],[TILE-7,TILE-7]].forEach(function(d){ellipse(x+d[0],y+d[1],2.4,2.4);ctx.fill();});
+      ctx.font='900 26px "PingFang SC","Microsoft YaHei",sans-serif'; ctx.textAlign='center';
+      ctx.fillStyle='#8a5a00'; ctx.fillText('?',x+TILE/2,y+30);
+      ctx.fillStyle='#fff'; ctx.fillText('?',x+TILE/2,y+28);
+    } else if(t==='used'){
+      ctx.fillStyle='#a9825a'; rr(x+1,y+1,TILE-2,TILE-2,7); ctx.fill();
+      ctx.strokeStyle='#7d5c38'; ctx.lineWidth=2.5; rr(x+1,y+1,TILE-2,TILE-2,7); ctx.stroke();
+      ctx.fillStyle='#7d5c38';
+      [[8,8],[TILE-8,8],[8,TILE-8],[TILE-8,TILE-8]].forEach(function(d){ellipse(x+d[0],y+d[1],2.4,2.4);ctx.fill();});
+    } else if(t.indexOf('pipe')===0){
+      var top=(t==='pipeTL'||t==='pipeTR'), left=(t==='pipeTL'||t==='pipeL');
+      ctx.fillStyle='#2f9e5f';
+      if(top) ctx.fillRect(x-(left?4:0),y,TILE+(left?4:4),TILE);
+      else ctx.fillRect(x+(left?3:0),y,TILE-(left?3:3),TILE);
+      ctx.fillStyle='rgba(255,255,255,0.30)';
+      if(left) ctx.fillRect(x+(top?2:9),y,9,TILE);
+      ctx.fillStyle='rgba(0,0,0,0.18)';
+      if(!left) ctx.fillRect(x+TILE-(top?12:9),y,9,TILE);
+      if(top){ ctx.fillStyle='rgba(0,0,0,0.22)';
+        ctx.fillRect(x-(left?4:0),y+TILE-7,TILE+(left?4:4),7); }
+    }
+  }
+}
+function drawCoins(){
+  coins.forEach(function(c){
+    if(c.taken||c.x<camX-50||c.x>camX+VIEW_W+50)return;
+    var bob=Math.sin(c.ph*0.7)*3, w=Math.abs(Math.cos(c.ph))*11+2.5;
+    ctx.fillStyle='rgba(242,168,29,0.30)'; ellipse(c.x,c.y+bob,17,17); ctx.fill();
+    ctx.fillStyle='#ffd65a'; ellipse(c.x,c.y+bob,w,13); ctx.fill();
+    ctx.strokeStyle='#d99a12'; ctx.lineWidth=2.5; ellipse(c.x,c.y+bob,w,13); ctx.stroke();
+    if(w>6){ ctx.fillStyle='#d99a12'; ctx.font='900 13px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('¥',c.x,c.y+bob+5); }
+  });
+}
+function drawDumbbell(x,y,s){
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.fillStyle='#3c4a54'; rr(-13,-3.5,26,7,3); ctx.fill();
+  ctx.fillStyle='#22303a';
+  rr(-19,-11,8,22,3);ctx.fill(); rr(-12,-8.5,6,17,3);ctx.fill();
+  rr(11,-11,8,22,3);ctx.fill(); rr(6,-8.5,6,17,3);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.35)'; ctx.fillRect(-17,-9,3,18); ctx.fillRect(13,-9,3,18);
+  ctx.restore();
+}
+function drawPowerups(){
+  powerups.forEach(function(u){
+    ctx.fillStyle='rgba(242,168,29,0.35)'; ellipse(u.x+16,u.y+12,24,20); ctx.fill();
+    drawDumbbell(u.x+16,u.y+12,1.05);
+  });
+}
+function drawEnemy(e){
+  if(!e.alive && e.squashT<=0)return;
+  var cx=e.x+e.w/2, base=e.y+e.h;
+  ctx.save(); ctx.translate(cx,base);
+  if(!e.alive){ ctx.scale(1.25,0.32); }
+  else { var wob=Math.sin(e.anim)*0.05; ctx.scale(1+wob,1-wob); }
+  // 脚
+  var step=e.alive?Math.sin(e.anim)*6:0;
+  ctx.fillStyle='#5a4632';
+  ellipse(-10+step,-3,10,5);ctx.fill(); ellipse(10-step,-3,10,5);ctx.fill();
+  // 身体（懒虫怪：圆滚滚的紫褐色团子）
+  var grd=ctx.createLinearGradient(0,-38,0,0);
+  grd.addColorStop(0,'#9b7ede'); grd.addColorStop(1,'#6d4fa8');
+  ctx.fillStyle=grd;
+  ctx.beginPath(); ctx.arc(0,-17,19,Math.PI,0); ctx.quadraticCurveTo(19,-2,13,0);
+  ctx.lineTo(-13,0); ctx.quadraticCurveTo(-19,-2,-19,-17); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.22)'; ellipse(-7,-27,7,5); ctx.fill();
+  if(e.alive){
+    // 怒目
+    ctx.fillStyle='#fff'; ellipse(-7,-20,5.5,6.5);ctx.fill(); ellipse(7,-20,5.5,6.5);ctx.fill();
+    var look=e.vx<0?-2:2;
+    ctx.fillStyle='#26221f'; ellipse(-7+look,-19,2.8,3.4);ctx.fill(); ellipse(7+look,-19,2.8,3.4);ctx.fill();
+    ctx.strokeStyle='#3d2b5c'; ctx.lineWidth=3; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-13,-29);ctx.lineTo(-3,-25); ctx.moveTo(13,-29);ctx.lineTo(3,-25); ctx.stroke();
+    // 嘴
+    ctx.strokeStyle='#3d2b5c'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(0,-6,5,Math.PI*1.15,Math.PI*1.85); ctx.stroke();
+    // 头顶呆毛
+    ctx.beginPath(); ctx.moveTo(0,-36); ctx.quadraticCurveTo(3,-44,9,-43); ctx.stroke();
+  } else {
+    ctx.strokeStyle='#3d2b5c'; ctx.lineWidth=2.5; ctx.lineCap='round';
+    [-7,7].forEach(function(ex){ ctx.beginPath();
+      ctx.moveTo(ex-3,-23);ctx.lineTo(ex+3,-17); ctx.moveTo(ex+3,-23);ctx.lineTo(ex-3,-17); ctx.stroke(); });
+  }
+  ctx.restore();
+}
+
+/* ---------- Q版老韩（精致热情版） ----------
+   大头方脸、短络腮胡鬓角花白、赤膊厚实软壮、胸毛腹毛、白内裤、粗腿红跑鞋。
+   静止时大笑挥手+叉腰，腾空双臂高举，跑动时咧嘴泵臂。 */
+function drawHan(p){
+  var now=performance.now();
+  if(p.invuln>0 && state==='playing' && Math.floor(now/90)%2===0) ctx.globalAlpha=0.35;
+  var cx=p.x+p.w/2, base=p.y+p.h;
+  var running=p.onGround&&Math.abs(p.vx)>16, air=!p.onGround&&state==='playing';
+  var idle=!running&&!air;
+  var swing=running?Math.sin(p.anim):0;
+  var wave=Math.sin(now/105);                 // 挥手摆动
+  var bounce=idle?Math.abs(Math.sin(now/210))*2.4:0; // 热情小蹦
+  ctx.save(); ctx.translate(cx,base);
+  // 影子
+  ctx.fillStyle='rgba(20,50,40,0.28)'; ellipse(0,3,22,5.5); ctx.fill();
+  var sc=(p.shield?1.2:1.1);
+  ctx.scale(p.face*sc*(1+p.squash*0.5),sc*(1-p.squash*0.7));
+  ctx.translate(0,-(running?Math.abs(Math.sin(p.anim))*2.4:bounce));
+  var skin='#f2bc8d', skinL='#f8cf9f', skinD='#dd9c68', skinDD='#c9854f';
+  var hair='#2b2723', hairL='#4a423a', grey='#c4beb4';
+  ctx.lineCap='round'; ctx.lineJoin='round';
+
+  function seg(x,y,len,wid,ang,col){
+    ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
+    ctx.fillStyle=col; rr(-wid/2,-2,wid,len+2,wid/2); ctx.fill(); ctx.restore();
+    return [x+Math.sin(ang)*len, y+Math.cos(ang)*len];
+  }
+  function handOpen(x,y,ang,col){ // 张开五指挥手
+    ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
+    ctx.fillStyle=col; ellipse(0,-3,6.4,7); ctx.fill();
+    ctx.strokeStyle=col; ctx.lineWidth=3.4;
+    for(var i=-2;i<=2;i++){ ctx.beginPath();
+      ctx.moveTo(i*2.7,-7); ctx.lineTo(i*3.6,-13.5+Math.abs(i)*1.6); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(-5.5,-2); ctx.lineTo(-9.5,-6); ctx.stroke(); // 拇指
+    ctx.fillStyle='rgba(190,110,70,0.35)'; ellipse(0,-2,3.6,4.2); ctx.fill(); // 掌心
+    ctx.restore();
+  }
+  function fist(x,y,col){
+    ctx.fillStyle=col; ellipse(x,y,6.8,6.4); ctx.fill();
+    ctx.strokeStyle='rgba(160,95,55,0.55)'; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(x-4,y-2);ctx.lineTo(x+4,y-2);
+    ctx.moveTo(x-4,y+1.5);ctx.lineTo(x+4,y+1.5); ctx.stroke();
+  }
+  function arm(sx,sy,upperAng,foreAng,col,colD,open){
+    // 三角肌
+    ctx.fillStyle=col; ellipse(sx,sy,9.5,9); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.28)'; ellipse(sx-2.5,sy-3.5,4.5,3); ctx.fill();
+    var e=seg(sx,sy,16,12,upperAng,col);
+    // 肱二头肌隆起
+    var bx=sx+Math.sin(upperAng)*8, by=sy+Math.cos(upperAng)*8;
+    ctx.fillStyle=col; ellipse(bx,by,7,7.6); ctx.fill();
+    ctx.strokeStyle='rgba(160,95,55,0.4)'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.arc(bx,by,6.4,upperAng+0.5,upperAng+2.2); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.22)'; ellipse(bx-2,by-3,3.6,2.6); ctx.fill();
+    var h=seg(e[0],e[1],15,10,foreAng,col);
+    // 前臂肌腹
+    var fx=e[0]+Math.sin(foreAng)*6, fy=e[1]+Math.cos(foreAng)*6;
+    ctx.fillStyle=col; ellipse(fx,fy,6.6,7.2); ctx.fill();
+    if(open) handOpen(h[0],h[1],foreAng+Math.PI,col);
+    else fist(h[0],h[1],col);
+    return h;
+  }
+  function shoe(x,y,ang,main){
+    ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
+    ctx.fillStyle=main; rr(-8,-6,21,9,4.5); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.fillRect(-8,0.5,21,3.4);
+    ctx.fillStyle='rgba(255,255,255,0.35)'; rr(-6,-5.4,9,3,1.5); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.95)'; ctx.lineWidth=1.7;
+    ctx.beginPath(); ctx.moveTo(0,-4.5);ctx.lineTo(4,-1.2);
+    ctx.moveTo(4.5,-4.5);ctx.lineTo(8.5,-1.2); ctx.stroke();
+    ctx.restore();
+  }
+  function leg(hx,hy,thighAng,shinAng,col,shoeCol){
+    var k=seg(hx,hy,13,15.5,thighAng,col);
+    // 大腿肌腹与股四头肌线
+    var tx=hx+Math.sin(thighAng)*6.5, ty=hy+Math.cos(thighAng)*6.5;
+    ctx.fillStyle=col; ellipse(tx,ty,8.6,9); ctx.fill();
+    ctx.strokeStyle='rgba(160,95,55,0.4)'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.arc(tx,ty,6.8,thighAng+0.6,thighAng+2.1); ctx.stroke();
+    var f=seg(k[0],k[1],12,11.5,shinAng,col);
+    // 小腿肚（粗壮）
+    var gx=k[0]+Math.sin(shinAng)*4.5, gy=k[1]+Math.cos(shinAng)*4.5;
+    ctx.fillStyle=col; ellipse(gx,gy,7.2,7.8); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.2)'; ellipse(gx-2,gy-2.6,3,2.4); ctx.fill();
+    // 腿毛（细密短线）
+    ctx.strokeStyle='rgba(43,39,35,0.4)'; ctx.lineWidth=1.1;
+    for(var i=0;i<5;i++){ var lx=hx+Math.sin(thighAng)*(4+i*2)+(i%2?3.4:-3.4),
+      ly=hy+Math.cos(thighAng)*(4+i*2);
+      ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(lx+1.2,ly+2.6); ctx.stroke(); }
+    shoe(f[0],f[1]+1.5,shinAng*0.35,shoeCol);
+  }
+
+  /* 腿：静止叉开站稳，跑动交替，腾空劈开 */
+  if(idle){ leg(-7,-22,-0.3,-0.12,skinD,'#b03a2a'); }
+  else if(air){ leg(-7,-22,-0.65,-0.35,skinD,'#b03a2a'); }
+  else { leg(-7,-22,-swing*0.95,-swing*0.95+Math.max(0,-swing)*0.7,skinD,'#b03a2a'); }
+
+  /* 脖子（粗）+ 斜方肌 */
+  ctx.fillStyle=skinD; rr(-7,-66,14,13,5); ctx.fill();
+  ctx.fillStyle='rgba(160,95,55,0.45)'; ellipse(0,-59,7,3.4); ctx.fill(); // 颌下阴影
+
+  /* 躯干：宽肩、厚胸、微鼓肚子、收腰 */
+  var torso=ctx.createLinearGradient(0,-60,0,-18);
+  torso.addColorStop(0,skinL); torso.addColorStop(0.55,skin); torso.addColorStop(1,'#eaa873');
+  ctx.fillStyle=torso;
+  ctx.beginPath();
+  ctx.moveTo(-19,-54);
+  ctx.quadraticCurveTo(-21,-44,-18.5,-35);
+  ctx.quadraticCurveTo(-16.5,-26,-13,-21);
+  ctx.quadraticCurveTo(-6,-17.5,0,-17.5);
+  ctx.quadraticCurveTo(6,-17.5,13,-21);
+  ctx.quadraticCurveTo(16.5,-26,18.5,-35);
+  ctx.quadraticCurveTo(21,-44,19,-54);
+  ctx.quadraticCurveTo(12,-60,5,-59);
+  ctx.quadraticCurveTo(0,-57.5,-5,-59);
+  ctx.quadraticCurveTo(-12,-60,-19,-54);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(150,85,45,0.35)'; ctx.lineWidth=1.6; ctx.stroke();
+  // 胸口泛红 + 汗光
+  ctx.fillStyle='rgba(238,130,90,0.16)'; ellipse(0,-45,15,9); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.4)';
+  ellipse(-9,-50,5.5,2.6); ctx.fill(); ellipse(10,-51,4.6,2.2); ctx.fill();
+  ellipse(0,-34,3.4,1.8); ctx.fill();
+  // 胸肌：下沿弧线 + 内侧沟
+  ctx.strokeStyle='rgba(150,85,45,0.6)'; ctx.lineWidth=2.1;
+  ctx.beginPath(); ctx.arc(-8.6,-46,7.6,Math.PI*0.1,Math.PI*0.92); ctx.stroke();
+  ctx.beginPath(); ctx.arc(8.6,-46,7.6,Math.PI*0.08,Math.PI*0.9); ctx.stroke();
+  ctx.lineWidth=1.7;
+  ctx.beginPath(); ctx.moveTo(0,-53); ctx.quadraticCurveTo(0.8,-47,0,-41.5); ctx.stroke();
+  // 乳头
+  [-8.6,8.6].forEach(function(nx){
+    ctx.fillStyle='rgba(190,110,80,0.55)'; ellipse(nx,-41.6,2.7,2.4); ctx.fill();
+    ctx.fillStyle='#a85f42'; ellipse(nx,-41.6,1.5,1.35); ctx.fill();
+  });
+  // 腹肌：中线、横线、腹外斜肌、人鱼线
+  ctx.strokeStyle='rgba(150,85,45,0.45)'; ctx.lineWidth=1.7;
+  ctx.beginPath(); ctx.moveTo(0,-40); ctx.lineTo(0,-27); ctx.stroke();
+  [-36.5,-32].forEach(function(ay){
+    ctx.beginPath(); ctx.moveTo(-6.5,ay); ctx.quadraticCurveTo(0,ay+1.4,6.5,ay); ctx.stroke(); });
+  ctx.beginPath(); ctx.moveTo(-13.5,-34); ctx.quadraticCurveTo(-11,-27,-7.5,-23.5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(13.5,-34); ctx.quadraticCurveTo(11,-27,7.5,-23.5); ctx.stroke();
+  ctx.strokeStyle='rgba(150,85,45,0.55)';
+  ctx.beginPath(); ctx.moveTo(-8,-26); ctx.quadraticCurveTo(-6,-22.5,-4,-20.5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(8,-26); ctx.quadraticCurveTo(6,-22.5,4,-20.5); ctx.stroke();
+  // 肚脐
+  ctx.fillStyle='rgba(150,85,45,0.75)'; ellipse(0,-29.5,1.7,2.3); ctx.fill();
+  /* 胸毛：中央密、向两侧疏，分散短毛不结块，夹杂灰白 */
+  ctx.lineWidth=1.15;
+  for(var i=0;i<46;i++){
+    var seed=(i*47)%29/29, seed2=(i*31)%23/23;
+    var side=i%2?1:-1;
+    var cxp=side*Math.pow(seed,0.7)*13.5;              // 越靠中央越密
+    var cyp=-52+seed2*8.5+Math.abs(cxp)*0.14;
+    var len2=3.2+((i*13)%3);
+    ctx.strokeStyle=(i%6===0)?'rgba(196,190,180,0.7)':'rgba(43,39,35,'+(0.55-Math.abs(cxp)*0.018)+')';
+    ctx.beginPath(); ctx.moveTo(cxp,cyp);
+    ctx.quadraticCurveTo(cxp+side*1.1,cyp+len2*0.6,cxp+side*1.9,cyp+len2); ctx.stroke();
+  }
+  /* 腹毛中线：一路连到裤腰，稀疏短毛 */
+  ctx.strokeStyle='rgba(43,39,35,0.5)'; ctx.lineWidth=1.2;
+  for(var a2=0;a2<9;a2++){
+    var ay2=-39+a2*1.45, ax2=((a2*37)%5-2)*0.85;
+    ctx.beginPath(); ctx.moveTo(ax2,ay2);
+    ctx.quadraticCurveTo(ax2+0.7,ay2+1.1,ax2+1.3,ay2+2.1); ctx.stroke();
+  }
+
+  /* 前腿 */
+  if(idle){ leg(7,-22,0.26,0.1,skin,'#d94a3a'); }
+  else if(air){ leg(7,-22,0.85,-0.25,skin,'#d94a3a'); }
+  else { leg(7,-22,swing*0.95,swing*0.95-Math.max(0,swing)*0.75,skin,'#d94a3a'); }
+
+  /* 白内裤（主角）：亮白、红条裤腰、裆部柔和阴影、腿口松紧 */
+  var brief=ctx.createLinearGradient(0,-32,0,-13);
+  brief.addColorStop(0,'#ffffff'); brief.addColorStop(0.7,'#f4f7fa'); brief.addColorStop(1,'#dde6ee');
+  ctx.fillStyle=brief;
+  ctx.beginPath();
+  ctx.moveTo(-16,-30); ctx.lineTo(16,-30);
+  ctx.quadraticCurveTo(17,-20,12.5,-15);
+  ctx.quadraticCurveTo(6,-18.2,0,-18.2);
+  ctx.quadraticCurveTo(-6,-18.2,-12.5,-15);
+  ctx.quadraticCurveTo(-17,-20,-16,-30);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(130,145,160,0.85)'; ctx.lineWidth=1.7; ctx.stroke();
+  // 裆部隆起的柔和光影（暗示，不露骨）
+  ctx.fillStyle='rgba(190,202,215,0.5)'; ellipse(0,-21.5,6.8,5.2); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.85)'; ellipse(-1.6,-23.4,3.6,2.9); ctx.fill();
+  // 前裆缝线
+  ctx.strokeStyle='rgba(150,165,180,0.9)'; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.moveTo(-7.5,-27.5); ctx.quadraticCurveTo(-4,-19.5,0,-18.6);
+  ctx.quadraticCurveTo(4,-19.5,7.5,-27.5); ctx.stroke();
+  // 布料褶皱
+  ctx.strokeStyle='rgba(170,183,198,0.65)'; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.moveTo(-12,-26); ctx.quadraticCurveTo(-9.5,-21,-11,-17.5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(12,-26); ctx.quadraticCurveTo(9.5,-21,11,-17.5); ctx.stroke();
+  // 腿口松紧带
+  ctx.strokeStyle='rgba(140,155,172,0.95)'; ctx.lineWidth=2.4;
+  ctx.beginPath(); ctx.moveTo(-15,-19.5); ctx.quadraticCurveTo(-8,-16.2,-2.5,-18); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(15,-19.5); ctx.quadraticCurveTo(8,-16.2,2.5,-18); ctx.stroke();
+  // 裤腰：白底 + 红蓝细条 + 罗纹 + 小红心
+  ctx.fillStyle='#ffffff'; rr(-16.4,-33.6,32.8,6.4,2.4); ctx.fill();
+  ctx.strokeStyle='rgba(130,145,160,0.9)'; ctx.lineWidth=1.5; rr(-16.4,-33.6,32.8,6.4,2.4); ctx.stroke();
+  ctx.fillStyle='#d94a3a'; ctx.fillRect(-16.4,-32.2,32.8,1.7);
+  ctx.fillStyle='#2e6da4'; ctx.fillRect(-16.4,-29.6,32.8,1.3);
+  ctx.fillStyle='rgba(160,175,190,0.55)';
+  for(var wI=-14;wI<=14;wI+=3.5) ctx.fillRect(wI,-33.2,1.3,5.6);
+  ctx.fillStyle='#d94a3a'; // 腰心小红心
+  ctx.beginPath(); ctx.moveTo(0,-28.6);
+  ctx.bezierCurveTo(-3.4,-31.6,-1.4,-34,0,-32.4);
+  ctx.bezierCurveTo(1.4,-34,3.4,-31.6,0,-28.6); ctx.fill();
+
+  /* 手臂：静止=前手高举挥手+后手叉腰；腾空=双臂高举；跑动=泵臂 */
+  if(idle){
+    arm(-16,-52,-0.72,1.15,skinD,skinDD,false);                 // 叉腰
+    arm(16,-52,2.72+wave*0.1,3.02+wave*0.42,skin,skinD,true);   // 挥手
+  } else if(air){
+    arm(-16,-52,-2.62-wave*0.06,-2.95-wave*0.2,skinD,skinDD,true);
+    arm(16,-52,2.66+wave*0.06,2.98+wave*0.2,skin,skinD,true);
+  } else {
+    arm(-16,-52,swing*0.9+0.15,swing*0.9+0.95,skinD,skinDD,false);
+    arm(16,-52,-swing*0.9-0.15,-swing*0.9-0.95,skin,skinD,false);
+  }
+  // 腋毛小撮（举手时露出）
+  if(idle||air){
+    ctx.strokeStyle='rgba(43,39,35,0.6)'; ctx.lineWidth=1.2;
+    for(var u=0;u<4;u++){ ctx.beginPath();
+      ctx.moveTo(13.5+u*1.1,-47); ctx.quadraticCurveTo(15+u,-44.5,14+u*1.2,-42.8); ctx.stroke(); }
+  }
+
+  /* 头：饱满方脸、大笑 */
+  var headY=-77;
+  // 耳朵（泛红+耳廓）
+  [-19.5,19.5].forEach(function(ex){
+    ctx.fillStyle=skin; ellipse(ex,headY+2.5,5.2,6.8); ctx.fill();
+    ctx.fillStyle='rgba(238,130,90,0.4)'; ellipse(ex,headY+2.5,3,4.4); ctx.fill();
+    ctx.strokeStyle='rgba(160,95,55,0.6)'; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.arc(ex,headY+2.5,2.6,-1.1,1.4); ctx.stroke();
+  });
+  var face=ctx.createLinearGradient(0,headY-22,0,headY+22);
+  face.addColorStop(0,'#f9d2a4'); face.addColorStop(1,'#f0b483');
+  ctx.fillStyle=face;
+  ctx.beginPath(); // 方下颌圆脸
+  ctx.moveTo(-17,headY-13);
+  ctx.quadraticCurveTo(-20.5,headY+2,-16.5,headY+13);
+  ctx.quadraticCurveTo(-13,headY+20.5,0,headY+20.5);
+  ctx.quadraticCurveTo(13,headY+20.5,16.5,headY+13);
+  ctx.quadraticCurveTo(20.5,headY+2,17,headY-13);
+  ctx.quadraticCurveTo(10,headY-21.5,0,headY-21.5);
+  ctx.quadraticCurveTo(-10,headY-21.5,-17,headY-13);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(150,85,45,0.3)'; ctx.lineWidth=1.5; ctx.stroke();
+  // 额头汗光 + 汗珠
+  ctx.fillStyle='rgba(255,255,255,0.35)'; ellipse(-6,headY-14,6,2.6); ctx.fill();
+  if(running||idle){
+    var dropY=headY-9+((now/16)%14);
+    ctx.fillStyle='rgba(160,215,245,0.9)';
+    ctx.beginPath(); ctx.moveTo(16.5,dropY-3.4);
+    ctx.quadraticCurveTo(19,dropY+1,16.5,dropY+2.6);
+    ctx.quadraticCurveTo(14,dropY+1,16.5,dropY-3.4); ctx.fill();
+  }
+  /* 络腮胡：满腮、纹理发丝、鬓角与下巴花白 */
+  ctx.fillStyle=hair;
+  ctx.beginPath();
+  ctx.moveTo(-19,headY-1);
+  ctx.quadraticCurveTo(-19.5,headY+11,-13,headY+18);
+  ctx.quadraticCurveTo(-6,headY+21.8,0,headY+21.8);
+  ctx.quadraticCurveTo(6,headY+21.8,13,headY+18);
+  ctx.quadraticCurveTo(19.5,headY+11,19,headY-1);
+  ctx.quadraticCurveTo(15,headY+6.5,10.5,headY+8);
+  ctx.quadraticCurveTo(5,headY+6,0,headY+6.2);
+  ctx.quadraticCurveTo(-5,headY+6,-10.5,headY+8);
+  ctx.quadraticCurveTo(-15,headY+6.5,-19,headY-1);
+  ctx.closePath(); ctx.fill();
+  ctx.lineWidth=1.15; // 胡须发丝
+  for(var bI=-9;bI<=9;bI++){
+    var bt=bI/9, bx2=bt*15.5, by2=headY+8.5+Math.abs(bt)*2.5;
+    if(Math.abs(bt)<0.42) by2=headY+16.5; // 嘴下留出大笑的嘴
+    ctx.strokeStyle=(bI%4===0)?'rgba(196,190,180,0.8)':'rgba(90,80,70,0.55)';
+    ctx.beginPath(); ctx.moveTo(bx2,by2);
+    ctx.quadraticCurveTo(bx2+bt*2,by2+4.5,bx2+bt*3,by2+7.5-Math.abs(bt)*2); ctx.stroke();
+  }
+  ctx.fillStyle='rgba(196,190,180,0.75)'; // 鬓角花白
+  ellipse(-17.4,headY+8.5,2.3,4.6); ctx.fill(); ellipse(17.4,headY+8.5,2.3,4.6); ctx.fill();
+  ellipse(-5.5,headY+19.8,2.7,1.7); ctx.fill(); ellipse(6.5,headY+19.4,2.4,1.5); ctx.fill();
+  /* 大笑的嘴：张开、露上齿与舌头、嘴角上扬 */
+  var mouthW=idle||air?8.6:7.2, mouthH=idle||air?6.4:5, my=headY+11.6;
+  ctx.fillStyle='#7c2d22';
+  ctx.beginPath();
+  ctx.moveTo(-mouthW,my-2.6);
+  ctx.quadraticCurveTo(0,my-4.6,mouthW,my-2.6);
+  ctx.quadraticCurveTo(mouthW-1,my+mouthH,0,my+mouthH+1.2);
+  ctx.quadraticCurveTo(-mouthW+1,my+mouthH,-mouthW,my-2.6);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#e2705f'; // 舌头
+  ctx.beginPath(); ctx.ellipse(0,my+mouthH-0.6,mouthW*0.58,2.9,0,Math.PI,0,true); ctx.fill();
+  ctx.fillStyle='#ffffff'; // 上齿
+  rr(-mouthW+1.2,my-3.9,(mouthW-1.2)*2,3.6,1.6); ctx.fill();
+  ctx.strokeStyle='rgba(180,190,200,0.8)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,my-3.9); ctx.lineTo(0,my-0.6);
+  ctx.moveTo(-mouthW*0.5,my-3.9); ctx.lineTo(-mouthW*0.5,my-0.8);
+  ctx.moveTo(mouthW*0.5,my-3.9); ctx.lineTo(mouthW*0.5,my-0.8); ctx.stroke();
+  ctx.strokeStyle='rgba(120,45,32,0.85)'; ctx.lineWidth=1.8; // 唇线
+  ctx.beginPath(); ctx.moveTo(-mouthW,my-2.6);
+  ctx.quadraticCurveTo(0,my-4.6,mouthW,my-2.6); ctx.stroke();
+  // 法令纹（笑出来的）
+  ctx.strokeStyle='rgba(160,95,55,0.55)'; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.moveTo(-mouthW-2.4,my-4.6);
+  ctx.quadraticCurveTo(-mouthW-3.6,my-0.5,-mouthW-1.6,my+2.4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(mouthW+2.4,my-4.6);
+  ctx.quadraticCurveTo(mouthW+3.6,my-0.5,mouthW+1.6,my+2.4); ctx.stroke();
+  /* 上唇胡：厚、压在嘴唇上方、发丝分明 */
+  ctx.fillStyle=hair;
+  ctx.beginPath();
+  ctx.moveTo(-8.6,my-4.2);
+  ctx.quadraticCurveTo(-4,my-7.6,0,my-6.4);
+  ctx.quadraticCurveTo(4,my-7.6,8.6,my-4.2);
+  ctx.quadraticCurveTo(4.5,my-3.4,0,my-3.9);
+  ctx.quadraticCurveTo(-4.5,my-3.4,-8.6,my-4.2);
+  ctx.closePath(); ctx.fill();
+  ctx.lineWidth=1.1;
+  for(var mI=-5;mI<=5;mI++){
+    ctx.strokeStyle=(mI%3===0)?'rgba(196,190,180,0.75)':'rgba(90,80,70,0.6)';
+    ctx.beginPath(); ctx.moveTo(mI*1.5,my-6.2+Math.abs(mI)*0.28);
+    ctx.quadraticCurveTo(mI*1.7,my-4.8,mI*1.85,my-3.9); ctx.stroke();
+  }
+  // 鼻子：鼻梁高光+鼻翼+鼻孔
+  ctx.strokeStyle='rgba(160,95,55,0.75)'; ctx.lineWidth=1.9;
+  ctx.beginPath(); ctx.moveTo(1.2,headY-1.5);
+  ctx.quadraticCurveTo(4.2,headY+3.6,2.2,headY+5.6); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,headY+5.4,3.4,Math.PI*0.15,Math.PI*0.85); ctx.stroke();
+  ctx.fillStyle='rgba(140,75,45,0.8)';
+  ellipse(-2.2,headY+6.2,1.05,0.8); ctx.fill(); ellipse(2.2,headY+6.2,1.05,0.8); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.4)'; ellipse(-0.6,headY+1.6,1.3,2.6); ctx.fill();
+  // 腮红（热情泛红，压在胡须上方）
+  ctx.fillStyle='rgba(240,115,85,0.42)';
+  ellipse(-13.8,headY+3.6,4.8,3.2); ctx.fill(); ellipse(13.8,headY+3.6,4.8,3.2); ctx.fill();
+  /* 眼睛：大、亮、笑眼；眨眼时弯成月牙 */
+  var blink=(now%3200)<150 && state!=='over';
+  [-8,8].forEach(function(ex){
+    if(blink||((idle||air)&&(now%5200)<420)){
+      ctx.strokeStyle='#2b2723'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.arc(ex,headY-1.6,4.6,Math.PI*1.12,Math.PI*1.88); ctx.stroke();
+    } else {
+      ctx.fillStyle='#fff'; ellipse(ex,headY-3,4.4,5); ctx.fill();
+      ctx.fillStyle='#4a2f1d'; ellipse(ex,headY-2.7,3,3.9); ctx.fill();
+      ctx.fillStyle='#1d1712'; ellipse(ex,headY-2.7,1.7,2.4); ctx.fill();
+      ctx.fillStyle='#fff'; ellipse(ex-1.1,headY-4.4,1.25,1.5); ctx.fill();
+      ellipse(ex+1.3,headY-1.2,0.7,0.85); ctx.fill();
+      ctx.strokeStyle='#2b2723'; ctx.lineWidth=2.2; // 上眼睑
+      ctx.beginPath(); ctx.arc(ex,headY-3.2,4.5,Math.PI*1.08,Math.PI*1.92); ctx.stroke();
+      ctx.strokeStyle='rgba(160,95,55,0.55)'; ctx.lineWidth=1.4; // 下眼睑笑纹
+      ctx.beginPath(); ctx.arc(ex,headY-2.4,4.7,Math.PI*0.25,Math.PI*0.75); ctx.stroke();
+    }
+    // 鱼尾纹
+    ctx.strokeStyle='rgba(160,95,55,0.5)'; ctx.lineWidth=1.3;
+    var dir=ex<0?-1:1;
+    ctx.beginPath(); ctx.moveTo(ex+dir*5.2,headY-4.6); ctx.lineTo(ex+dir*7.4,headY-5.6);
+    ctx.moveTo(ex+dir*5.4,headY-2.2); ctx.lineTo(ex+dir*7.6,headY-2); ctx.stroke();
+  });
+  /* 粗眉：高高扬起，带发丝与灰白 */
+  [-8,8].forEach(function(ex){
+    ctx.strokeStyle=hair; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(ex-5.6,headY-9.2);
+    ctx.quadraticCurveTo(ex,headY-12.6,ex+5.6,headY-9.6); ctx.stroke();
+    ctx.lineWidth=1.2; ctx.strokeStyle='rgba(196,190,180,0.7)';
+    ctx.beginPath(); ctx.moveTo(ex-3.4,headY-10.6);
+    ctx.quadraticCurveTo(ex,headY-12,ex+3.6,headY-10.8); ctx.stroke();
+  });
+  /* 短发：发际线、发丝纹理、鬓角花白连络腮胡 */
+  ctx.fillStyle=hair;
+  ctx.beginPath();
+  ctx.moveTo(-19.5,headY-4);
+  ctx.quadraticCurveTo(-20,headY-17,-11,headY-20.6);
+  ctx.quadraticCurveTo(0,headY-23.4,11,headY-20.6);
+  ctx.quadraticCurveTo(20,headY-17,19.5,headY-4);
+  ctx.quadraticCurveTo(15.5,headY-12.5,9,headY-13.4);
+  ctx.quadraticCurveTo(3,headY-15.4,-3,headY-14.2);
+  ctx.quadraticCurveTo(-11,headY-13.8,-15.5,headY-11.5);
+  ctx.quadraticCurveTo(-18,headY-8.5,-19.5,headY-4);
+  ctx.closePath(); ctx.fill();
+  ctx.lineWidth=1.25; // 发丝
+  for(var hI=-7;hI<=7;hI++){
+    var ht=hI/7;
+    ctx.strokeStyle=(hI%4===0)?'rgba(196,190,180,0.45)':'rgba(110,98,86,0.35)';
+    ctx.beginPath(); ctx.moveTo(ht*13,headY-14.6+Math.abs(ht)*2.4);
+    ctx.quadraticCurveTo(ht*15,headY-19,ht*11,headY-21.4+Math.abs(ht)*1.6); ctx.stroke();
+  }
+  ctx.fillStyle='rgba(196,190,180,0.8)';
+  ellipse(-18.4,headY-5.5,2.2,4.4); ctx.fill(); ellipse(18.4,headY-5.5,2.2,4.4); ctx.fill();
+
+  /* 热情小爱心（挥手/腾空时飘） */
+  if(idle||air){
+    for(var hi=0;hi<3;hi++){
+      var ph=((now/1400)+hi/3)%1;
+      var hx3=26+hi*7+Math.sin(now/300+hi*2)*3, hy3=-84-ph*26;
+      ctx.globalAlpha=(1-ph)*0.85; ctx.fillStyle='#f0607e';
+      var hs=3.4+hi*0.7;
+      ctx.beginPath(); ctx.moveTo(hx3,hy3+hs);
+      ctx.bezierCurveTo(hx3-hs*1.5,hy3-hs*0.7,hx3-hs*0.5,hy3-hs*1.7,hx3,hy3-hs*0.55);
+      ctx.bezierCurveTo(hx3+hs*0.5,hy3-hs*1.7,hx3+hs*1.5,hy3-hs*0.7,hx3,hy3+hs);
+      ctx.fill();
+    }
+    ctx.globalAlpha=(p.invuln>0&&state==='playing'&&Math.floor(now/90)%2===0)?0.35:1;
+  }
+  // 哑铃护体光圈
+  if(p.shield){
+    ctx.strokeStyle='rgba(242,168,29,'+(0.55+0.3*Math.sin(now/180))+')';
+    ctx.lineWidth=3; ctx.setLineDash([8,7]);
+    ellipse(0,-48,33,55); ctx.stroke(); ctx.setLineDash([]);
+    drawDumbbell(0,-112,0.8);
+  }
+  ctx.restore();
+  ctx.globalAlpha=1;
+}
+
+/* ---------- 主循环 ---------- */
+var last=performance.now(), acc=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  var dt=Math.min(0.05,(now-last)/1000); last=now;
+  acc+=dt;
+  var step=1/120, n=0;
+  while(acc>=step && n<8){ update(step); acc-=step; n++; }
+  if(n===8)acc=0;
+  draw();
+}
+
+/* ---------- 输入 ---------- */
+function pressJump(){ if(!keys.jump){ keys.jump=true; if(player)player.jumpBuf=0.12; } }
+function releaseJump(){ keys.jump=false; }
+window.addEventListener('keydown',function(e){
+  var k=e.key.toLowerCase();
+  if(['arrowleft','arrowright','arrowup','arrowdown',' '].indexOf(k)>=0) e.preventDefault();
+  if(k==='arrowleft'||k==='a') keys.left=true;
+  else if(k==='arrowright'||k==='d') keys.right=true;
+  else if(k==='arrowup'||k==='w'||k===' '){ if(!e.repeat)pressJump(); }
+  else if(k==='p') togglePause();
+  else if(k==='m') toggleSound();
+  else if(k==='r') restartLevel();
+  else if(k==='enter' && state!=='playing' && state!=='paused') mainAction();
+});
+window.addEventListener('keyup',function(e){
+  var k=e.key.toLowerCase();
+  if(k==='arrowleft'||k==='a') keys.left=false;
+  else if(k==='arrowright'||k==='d') keys.right=false;
+  else if(k==='arrowup'||k==='w'||k===' ') releaseJump();
+});
+function bindTouch(id,on,off){
+  var b=document.getElementById(id);
+  function start(e){ e.preventDefault(); b.classList.add('on'); on(); }
+  function end(e){ e.preventDefault(); b.classList.remove('on'); off(); }
+  b.addEventListener('pointerdown',start);
+  b.addEventListener('pointerup',end);
+  b.addEventListener('pointercancel',end);
+  b.addEventListener('pointerleave',function(e){ if(b.classList.contains('on'))end(e); });
+  b.addEventListener('contextmenu',function(e){e.preventDefault();});
+}
+bindTouch('tLeft',function(){keys.left=true;},function(){keys.left=false;});
+bindTouch('tRight',function(){keys.right=true;},function(){keys.right=false;});
+bindTouch('tJump',pressJump,releaseJump);
+canvas.addEventListener('pointerdown',function(){ if(state==='playing')pressJump(); });
+canvas.addEventListener('pointerup',releaseJump);
+canvas.addEventListener('pointercancel',releaseJump);
+
+function mainAction(){
+  beep(660,0.08,'square',0.04); // 借点击解锁音频
+  if(state==='ready'){ state='playing'; hideOverlay(); }
+  else if(state==='complete'){ levelIdx++; loadLevel(levelIdx,true); state='playing'; hideOverlay(); }
+  else if(state==='over'||state==='win'){ levelIdx=0; loadLevel(0,false); state='playing'; hideOverlay(); }
+}
+el.btnMain.addEventListener('click',mainAction);
+
+var btnPause=document.getElementById('btnPause');
+function togglePause(){
+  if(state==='playing'){ state='paused'; btnPause.textContent='继续'; }
+  else if(state==='paused'){ state='playing'; btnPause.textContent='暂停'; last=performance.now(); }
+}
+btnPause.addEventListener('click',togglePause);
+function restartLevel(){
+  if(state==='ready')return;
+  loadLevel(levelIdx,true); lives=Math.max(lives,1);
+  state='playing'; hideOverlay(); btnPause.textContent='暂停'; updateHUD();
+}
+document.getElementById('btnRestart').addEventListener('click',restartLevel);
+var btnSound=document.getElementById('btnSound');
+function toggleSound(){ soundOn=!soundOn; btnSound.textContent=soundOn?'音效 开':'音效 关'; if(soundOn)SFX.coin(); }
+btnSound.addEventListener('click',toggleSound);
+
+loadLevel(0,false);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
